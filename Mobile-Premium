@@ -1,0 +1,76 @@
+-- Game identification variables
+local MAPBF = game.GameId == 994732206 -- Blox Fruits
+local days99 = game.GameId == 7326934954 -- 99 Night In The Forest
+
+-- Wait for the game to fully load
+repeat task.wait() until game:IsLoaded()
+
+-- Initialize variables
+local CountString = 0
+local MainPack
+local LoadedBackUp
+local StatusCheckIsBad = false
+
+-- Function to load scripts with error handling
+local function loadScript(url)
+    local success, result = pcall(function()
+        loadstring(game:HttpGet(url, true))()
+    end)
+    if not success then
+        warn("Failed to load script from " .. url .. ": " .. result)
+        return false
+    end
+    return true
+end
+
+-- Main logic
+if MAPBF then
+    -- Blox Fruits specific logic
+    task.spawn(function()
+        repeat task.wait() until LoadedBackUp
+        repeat task.wait() until StatusCheckIsBad
+        wait()
+        if _G.Script_Mode == "PVP" then 
+            loadScript("https://raw.githubusercontent.com/xshiba/CreamSoScute/main/LoadP.lua")
+        elseif _G.Script_Language == "Thai" then 
+            loadScript("https://raw.githubusercontent.com/xshiba/CreamSoScute/main/LoadTh.lua")
+        elseif getgenv().Script_Mode == "Kaitun_Script" then 
+            loadScript("https://raw.githubusercontent.com/xshiba/CreamSoScute/main/LoadKT.lua")
+        else 
+            loadScript("https://raw.githubusercontent.com/xshiba/CreamSoScute/main/LoadNormal.lua")
+        end
+    end)
+
+    -- Load backup script
+    loadScript("https://raw.githubusercontent.com/xshiba/FIXING/main/ABC.lua")
+    LoadedBackUp = true
+    print("Loaded Backup Load")
+
+    -- Load main script with error handling
+    local ABC, CBA = pcall(function()
+        if _G.Script_Mode == "PVP" then 
+            loadScript("https://raw.githubusercontent.com/xshiba/CreamSoScute/main/LoadP.lua")
+        elseif _G.Script_Language == "Thai" then 
+            loadScript("https://raw.githubusercontent.com/xshiba/CreamSoScute/main/LoadTh.lua")
+        elseif getgenv().Script_Mode == "Kaitun_Script" then 
+            loadScript("https://raw.githubusercontent.com/xshiba/CreamSoScute/main/LoadKT.lua")
+        else 
+            loadScript("https://raw.githubusercontent.com/vannguyen740/sturdy-fishstick/refs/heads/main/Mobile.v4.lua")
+        end
+    end)
+
+    if not ABC then
+        StatusCheckIsBad = true
+        warn("Main load failed: " .. tostring(CBA))
+    end
+    print("Loaded Main Load")
+elseif days99 then loadScript("https://raw.githubusercontent.com/vannguyen740/sturdy-fishstick/refs/heads/main/99NightsInTheForest.lua")
+    -- Kick player if game is not supported
+    game.Players.LocalPlayer:Kick("Không được hỗ trợ")
+    wait(3)
+    game:Shutdown()
+    wait(3)
+    if game then
+        while true do end -- Prevent further execution
+    end
+end
